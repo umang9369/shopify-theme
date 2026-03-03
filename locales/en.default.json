@@ -1,0 +1,38 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Skip to content"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to Cart",
+      "sold_out": "Out of Stock",
+      "unavailable": "Unavailable",
+      "quantity": "Quantity",
+      "description": "Description",
+      "size_guide": "Size Guide",
+      "quick_view": "Quick View",
+      "shipping_info": "Shipping Info",
+      "reviews": "Reviews"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Your Cart",
+      "empty": "Your cart is empty",
+      "subtotal": "Subtotal",
+      "checkout": "Checkout",
+      "remove": "Remove",
+      "discount_code": "Discount Code",
+      "apply": "Apply",
+      "invalid_code": "Invalid discount code",
+      "valid_code": "Discount applied!"
+    }
+  },
+  "sections": {
+    "featured_collection": {
+      "title": "Featured Products"
+    }
+  }
+}

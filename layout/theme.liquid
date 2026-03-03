@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>{{ page_title }} – {{ shop.name }}</title>
+  <meta name="description" content="{{ page_description | escape }}">
+
+  {% if settings.favicon %}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | img_url: '32x32' }}">
+  {% endif %}
+
+  {{ content_for_header }}
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Global Styles -->
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+</head>
+
+<body class="template-{{ template.name }}{% if template.suffix %} template-{{ template.name }}-{{ template.suffix }}{% endif %}">
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="site-header__logo">
+        {% if shop.logo %}
+          <img src="{{ shop.logo | img_url: '200x60' }}" alt="{{ shop.name }}" width="160" height="48">
+        {% else %}
+          <span class="site-header__shop-name">{{ shop.name }}</span>
+        {% endif %}
+      </a>
+
+      <nav class="site-nav">
+        {% for link in linklists.main-menu.links %}
+          <a class="site-nav__link{% if link.active %} is-active{% endif %}" href="{{ link.url }}">
+            {{ link.title }}
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="site-header__actions">
+        {% if shop.customer_accounts_enabled %}
+          <a class="site-header__icon" href="{{ routes.account_url }}" aria-label="Account">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </a>
+        {% endif %}
+        <button class="site-header__icon cart-drawer-trigger" aria-label="Cart">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count" data-cart-count>{{ cart.item_count }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" role="main">
+    {{ content_for_layout }}
+  </main>
+
+  <!-- Cart Drawer -->
+  {% section 'cart-drawer' %}
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__brand">
+          <span class="site-footer__shop-name">{{ shop.name }}</span>
+          <p>{{ shop.description }}</p>
+        </div>
+        <div class="site-footer__links">
+          <h3>Quick Links</h3>
+          {% for link in linklists.footer.links %}
+            <a href="{{ link.url }}">{{ link.title }}</a>
+          {% endfor %}
+        </div>
+        <div class="site-footer__contact">
+          <h3>Contact</h3>
+          <p>{{ shop.email }}</p>
+          <p>{{ shop.address.city }}, {{ shop.address.country }}</p>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</p>
+        {{ powered_by_link }}
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Scripts -->
+  <script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
+  <script src="{{ 'recently-viewed.js' | asset_url }}" defer></script>
+
+</body>
+</html>

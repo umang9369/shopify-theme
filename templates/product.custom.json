@@ -1,0 +1,19 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-product-custom",
+            "settings": {}
+        },
+        "featured-collection": {
+            "type": "featured-collection",
+            "settings": {
+                "heading": "You May Also Like",
+                "products_to_show": 4
+            }
+        }
+    },
+    "order": [
+        "main",
+        "featured-collection"
+    ]
+}

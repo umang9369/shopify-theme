@@ -1,0 +1,14 @@
+{
+    "current": {
+        "color_primary": "#6c63ff",
+        "color_background": "#ffffff",
+        "color_text": "#1a1a2e"
+    },
+    "presets": {
+        "Default": {
+            "color_primary": "#6c63ff",
+            "color_background": "#ffffff",
+            "color_text": "#1a1a2e"
+        }
+    }
+}

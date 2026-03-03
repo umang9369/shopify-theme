@@ -1,0 +1,686 @@
+{% comment %}
+  SECTION: main-product-custom.liquid
+  Custom product page template section for Shopify Theme Customization Assignment
+  Features: Image Gallery (zoom, lightbox, swipe), Variant Selector (swatches, sizes),
+            Tabs (Description/Shipping/Reviews), FAQ Accordion, Size Guide Modal
+{% endcomment %}
+
+{{ 'product-page.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign product = product
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_image = current_variant.featured_image | default: product.featured_image
+%}
+
+<section class="product-section" data-section-id="{{ section.id }}" data-product-id="{{ product.id }}">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="product-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">›</span>
+      {% if collection %}
+        <a href="{{ collection.url }}">{{ collection.title }}</a>
+        <span aria-hidden="true">›</span>
+      {% endif %}
+      <span aria-current="page">{{ product.title }}</span>
+    </nav>
+
+    <div class="product-layout">
+
+      <!-- ============================================================
+           PRODUCT GALLERY
+           ============================================================ -->
+      <div class="product-gallery" data-gallery>
+
+        <div class="gallery-main" data-gallery-main
+             role="button" tabindex="0" aria-label="Open image in lightbox"
+             title="Click to zoom / open lightbox">
+
+          <div class="gallery-main__inner">
+            <img
+              class="gallery-main__img"
+              id="gallery-main-img"
+              src="{{ featured_image | img_url: '800x800' }}"
+              alt="{{ featured_image.alt | escape | default: product.title }}"
+              width="800" height="800"
+              loading="eager"
+              data-full="{{ featured_image | img_url: '1600x1600' }}"
+            >
+          </div>
+
+          <!-- Zoom hint -->
+          <div class="gallery-main__zoom-hint" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            Hover to zoom · Click for full view
+          </div>
+
+          <!-- Navigation Arrows (mobile swipe) -->
+          <button class="gallery-nav gallery-nav--prev" data-gallery-prev aria-label="Previous image">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="gallery-nav gallery-nav--next" data-gallery-next aria-label="Next image">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Thumbnail Strip -->
+        {% if product.images.size > 1 %}
+          <div class="gallery-thumbs" data-gallery-thumbs role="list">
+            {% for image in product.images %}
+              <button
+                class="gallery-thumb{% if forloop.first %} is-active{% endif %}"
+                data-gallery-thumb="{{ forloop.index0 }}"
+                data-src="{{ image | img_url: '800x800' }}"
+                data-full="{{ image | img_url: '1600x1600' }}"
+                data-alt="{{ image.alt | escape | default: product.title }}"
+                role="listitem"
+                aria-label="View image {{ forloop.index }}"
+              >
+                <img
+                  src="{{ image | img_url: '150x150', crop: 'center' }}"
+                  alt="{{ image.alt | escape | default: product.title }}"
+                  width="72" height="72"
+                  loading="lazy"
+                >
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Dot Indicators -->
+        <div class="gallery-dots" data-gallery-dots aria-hidden="true">
+          {% for image in product.images %}
+            <button class="gallery-dot{% if forloop.first %} is-active{% endif %}" data-dot="{{ forloop.index0 }}"></button>
+          {% endfor %}
+        </div>
+
+      </div>
+      <!-- /PRODUCT GALLERY -->
+
+      <!-- ============================================================
+           PRODUCT DETAILS
+           ============================================================ -->
+      <div class="product-details">
+
+        <!-- Badges -->
+        <div class="product-badges">
+          {% if current_variant.available == false %}
+            <span class="badge badge-danger">Out of Stock</span>
+          {% else %}
+            <span class="badge badge-success">In Stock</span>
+          {% endif %}
+          {% if product.compare_at_price_max > product.price %}
+            {% assign saving = product.compare_at_price_max | minus: product.price | times: 100 | divided_by: product.compare_at_price_max %}
+            <span class="badge badge-primary">{{ saving }}% Off</span>
+          {% endif %}
+          {% if product.tags contains 'new' %}
+            <span class="badge badge-primary">New Arrival</span>
+          {% endif %}
+        </div>
+
+        <!-- Title -->
+        <h1 class="product-title">{{ product.title }}</h1>
+
+        <!-- Rating (decorative — replace with actual review app data) -->
+        <div class="product-rating">
+          <div class="stars" aria-label="4.5 out of 5 stars">
+            {% for i in (1..5) %}
+              {% if i <= 4 %}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {% elsif i == 5 %}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <span class="rating-count">
+            <a href="#tab-btn-reviews">4.5 (128 reviews)</a>
+          </span>
+        </div>
+
+        <!-- Price -->
+        <div class="product-price-block" data-price-block>
+          <span class="product-price" data-price id="product-price">
+            {{ current_variant.price | money }}
+          </span>
+          {% if current_variant.compare_at_price > current_variant.price %}
+            <span class="product-price--compare" data-compare-price id="compare-price">
+              {{ current_variant.compare_at_price | money }}
+            </span>
+            {% assign savings_amount = current_variant.compare_at_price | minus: current_variant.price %}
+            <span class="product-price--savings" data-savings id="price-savings">
+              Save {{ savings_amount | money }}
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- VARIANT FORM -->
+        {% form 'product', product, id: 'product-form', data-product-form: '' %}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+          <div class="variant-form">
+
+            <!-- Color Option -->
+            {% for option in product.options_with_values %}
+              {% assign option_name_downcase = option.name | downcase %}
+
+              {% if option_name_downcase == 'color' or option_name_downcase == 'colour' %}
+                <div class="variant-option" data-option-index="{{ forloop.index0 }}">
+                  <div class="variant-option__label">
+                    <span class="variant-option__name">{{ option.name }}</span>
+                    <span class="variant-option__value" data-selected-value="{{ option.name | handleize }}">
+                      {{ current_variant.options[forloop.index0] }}
+                    </span>
+                  </div>
+                  <div class="color-swatches" role="radiogroup" aria-label="{{ option.name }}">
+                    {% for value in option.values %}
+                      {% assign color_hex = value | handleize %}
+                      {% comment %} Map common color names to hex — extend as needed {% endcomment %}
+                      {% assign color_map = 'black:#111111,white:#f5f5f5,red:#e53935,blue:#1e88e5,green:#43a047,yellow:#fdd835,pink:#ec407a,purple:#8e24aa,orange:#fb8c00,gray:#9e9e9e,grey:#9e9e9e,navy:#001f5b,brown:#795548,beige:#f5f0e0,gold:#ffd700,silver:#c0c0c0' %}
+                      {% assign hex_color = '#cccccc' %}
+                      {% assign color_map_pairs = color_map | split: ',' %}
+                      {% for pair in color_map_pairs %}
+                        {% assign kv = pair | split: ':' %}
+                        {% if kv[0] == color_hex %}
+                          {% assign hex_color = kv[1] %}
+                        {% endif %}
+                      {% endfor %}
+
+                      <button
+                        type="button"
+                        class="color-swatch{% if current_variant.options[forloop.index0] == value %} is-active{% endif %}"
+                        style="background-color: {{ hex_color }};"
+                        data-option-name="{{ option.name | handleize }}"
+                        data-option-value="{{ value | escape }}"
+                        data-option-index="{{ forloop.index0 }}"
+                        aria-label="{{ value }}"
+                        title="{{ value }}"
+                        role="radio"
+                        aria-checked="{{ current_variant.options[forloop.index0] == value }}"
+                      ></button>
+                    {% endfor %}
+                  </div>
+                </div>
+
+              {% elsif option_name_downcase == 'size' %}
+                <!-- Size Option -->
+                <div class="variant-option" data-option-index="{{ forloop.index0 }}">
+                  <div class="variant-option__label">
+                    <span class="variant-option__name">{{ option.name }}</span>
+                    <span class="variant-option__value" data-selected-value="{{ option.name | handleize }}">
+                      {{ current_variant.options[forloop.index0] }}
+                    </span>
+                    <button type="button" class="size-guide-trigger" data-size-guide-trigger>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      Size Guide
+                    </button>
+                  </div>
+                  <div class="size-options" role="radiogroup" aria-label="{{ option.name }}">
+                    {% for value in option.values %}
+                      <button
+                        type="button"
+                        class="size-btn{% if current_variant.options[forloop.index0] == value %} is-active{% endif %}"
+                        data-option-name="{{ option.name | handleize }}"
+                        data-option-value="{{ value | escape }}"
+                        data-option-index="{{ forloop.index0 }}"
+                        role="radio"
+                        aria-checked="{{ current_variant.options[forloop.index0] == value }}"
+                      >{{ value }}</button>
+                    {% endfor %}
+                  </div>
+                </div>
+
+              {% else %}
+                <!-- Generic Option (dropdown) -->
+                <div class="variant-option" data-option-index="{{ forloop.index0 }}">
+                  <div class="variant-option__label">
+                    <span class="variant-option__name">{{ option.name }}</span>
+                  </div>
+                  <select
+                    class="variant-select"
+                    data-option-name="{{ option.name | handleize }}"
+                    data-option-index="{{ forloop.index0 }}"
+                    aria-label="{{ option.name }}"
+                    style="padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); width: 100%; font-size: var(--text-sm);"
+                  >
+                    {% for value in option.values %}
+                      <option value="{{ value | escape }}"{% if current_variant.options[forloop.index0] == value %} selected{% endif %}>
+                        {{ value }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+
+            {% endfor %}
+
+            <!-- Quantity -->
+            <div class="variant-option">
+              <div class="variant-option__label">
+                <span class="variant-option__name">Quantity</span>
+              </div>
+              <div class="quantity-selector">
+                <button type="button" class="quantity-btn" data-qty-decrement aria-label="Decrease quantity">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <input
+                  type="number"
+                  class="quantity-input"
+                  name="quantity"
+                  id="quantity-input"
+                  value="1"
+                  min="1"
+                  max="{{ current_variant.inventory_quantity | default: 99 }}"
+                  aria-label="Product quantity"
+                >
+                <button type="button" class="quantity-btn" data-qty-increment aria-label="Increase quantity">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Out of Stock Banner -->
+          <div class="stock-badge{% unless current_variant.available %} stock-badge--unavailable{% endunless %}" id="out-of-stock-badge" {% if current_variant.available %}style="display:none"{% endif %}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            This variant is currently out of stock
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="product-actions">
+            <div class="product-actions__row">
+              <button
+                type="submit"
+                class="btn-add-to-cart"
+                id="add-to-cart-btn"
+                data-add-to-cart
+                {% unless current_variant.available %}disabled data-sold-out="true"{% endunless %}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span data-add-to-cart-text>
+                  {% if current_variant.available %}Add to Cart{% else %}Out of Stock{% endif %}
+                </span>
+              </button>
+              <button type="button" class="btn-wishlist" data-wishlist-btn aria-label="Add to Wishlist">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+          </div>
+
+        {% endform %}
+
+        <!-- Product Meta -->
+        <div class="product-meta">
+          <div class="product-meta__item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span><strong>Free Shipping</strong> on orders over $50</span>
+          </div>
+          <div class="product-meta__item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span><strong>30-day</strong> hassle-free returns</span>
+          </div>
+          <div class="product-meta__item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span><strong>Secure</strong> checkout with SSL</span>
+          </div>
+          <div class="product-meta__item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <span>SKU: <strong>{{ current_variant.sku | default: 'N/A' }}</strong></span>
+          </div>
+        </div>
+
+      </div>
+      <!-- /PRODUCT DETAILS -->
+
+    </div>
+    <!-- /PRODUCT LAYOUT -->
+
+    <!-- ============================================================
+         TABS: Description / Shipping / Reviews
+         ============================================================ -->
+    <div class="product-tabs" id="product-tabs">
+
+      <div class="tabs__nav" role="tablist">
+        <button class="tab-btn is-active" role="tab" aria-selected="true"
+                aria-controls="tab-description" id="tab-btn-description" data-tab="description">
+          Description
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false"
+                aria-controls="tab-shipping" id="tab-btn-shipping" data-tab="shipping">
+          Shipping Info
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false"
+                aria-controls="tab-reviews" id="tab-btn-reviews" data-tab="reviews">
+          Reviews
+          <span class="badge badge-primary" style="margin-left:4px;font-size:10px;">128</span>
+        </button>
+      </div>
+
+      <div class="tabs__content">
+
+        <!-- Description Tab -->
+        <div class="tab-panel is-active" id="tab-description" role="tabpanel" aria-labelledby="tab-btn-description">
+          <div class="tab-panel__body">
+            {{ product.description }}
+          </div>
+        </div>
+
+        <!-- Shipping Tab -->
+        <div class="tab-panel" id="tab-shipping" role="tabpanel" aria-labelledby="tab-btn-shipping">
+          <div class="tab-panel__body">
+            <div class="shipping-grid">
+              <div class="shipping-card">
+                <div class="shipping-card__icon">🚀</div>
+                <div class="shipping-card__title">Express Delivery</div>
+                <div class="shipping-card__desc">1–2 business days</div>
+              </div>
+              <div class="shipping-card">
+                <div class="shipping-card__icon">📦</div>
+                <div class="shipping-card__title">Standard Shipping</div>
+                <div class="shipping-card__desc">3–5 business days</div>
+              </div>
+              <div class="shipping-card">
+                <div class="shipping-card__icon">🌍</div>
+                <div class="shipping-card__title">International</div>
+                <div class="shipping-card__desc">7–14 business days</div>
+              </div>
+              <div class="shipping-card">
+                <div class="shipping-card__icon">↩️</div>
+                <div class="shipping-card__title">Free Returns</div>
+                <div class="shipping-card__desc">Within 30 days</div>
+              </div>
+            </div>
+            <h3>Shipping Policy</h3>
+            <p>We offer free standard shipping on all domestic orders over $50. Orders are processed within 1–2 business days and shipped from our warehouse. You will receive a tracking number via email once your order has shipped.</p>
+            <h3>Return Policy</h3>
+            <ul>
+              <li>Items must be returned within 30 days of purchase</li>
+              <li>Products must be in original, unworn condition with all tags attached</li>
+              <li>Sale items are eligible for store credit only</li>
+              <li>Return shipping is free for domestic orders</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div class="tab-panel" id="tab-reviews" role="tabpanel" aria-labelledby="tab-btn-reviews">
+          <div class="tab-panel__body">
+            <div class="reviews-summary">
+              <div class="reviews-score">
+                <span class="reviews-score__number">4.5</span>
+                <div class="reviews-score__stars">★★★★½</div>
+                <div class="reviews-score__count">Based on 128 reviews</div>
+              </div>
+              <div class="reviews-bars">
+                {% assign bar_data = '5:72,4:18,3:6,2:2,1:2' | split: ',' %}
+                {% for bar in bar_data %}
+                  {% assign bv = bar | split: ':' %}
+                  <div class="reviews-bar__row">
+                    <span class="reviews-bar__label">{{ bv[0] }}★</span>
+                    <div class="reviews-bar__track">
+                      <div class="reviews-bar__fill" style="width:{{ bv[1] }}%"></div>
+                    </div>
+                    <span class="reviews-bar__pct">{{ bv[1] }}%</span>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Sample Reviews -->
+            {% assign sample_reviews = 'Sarah M.,5,Amazing Quality!,This product exceeded all my expectations. The material is luxurious soft and the fit is perfect. Will definitely be ordering again!|James T.,4,Great Product with Minor Issue,Overall very happy with my purchase. The color is exactly as shown in the photos. Only minor thing is the sizing runs slightly large — order one size down.|Emily R.,5,Best Purchase This Year,Absolutely in love with this! The quality is top-notch and it shipped within 2 days. Packaging was also very premium.' | split: '|' %}
+
+            {% for review in sample_reviews %}
+              {% assign rv_parts = review | split: ',' %}
+              <div class="review-item">
+                <div class="review-item__header">
+                  <div class="review-author">
+                    <div class="review-avatar">{{ rv_parts[0] | slice: 0 }}</div>
+                    <div>
+                      <div class="review-author__name">{{ rv_parts[0] }}</div>
+                      <div class="review-author__date">Verified Purchase</div>
+                    </div>
+                  </div>
+                  <div class="review-stars">
+                    {% assign star_count = rv_parts[1] | times: 1 %}
+                    {% for i in (1..star_count) %}★{% endfor %}
+                  </div>
+                </div>
+                <div class="review-title">{{ rv_parts[2] }}</div>
+                <div class="review-body">{{ rv_parts[3] }}</div>
+              </div>
+            {% endfor %}
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- /TABS -->
+
+    <!-- ============================================================
+         FAQ ACCORDION
+         ============================================================ -->
+    <div class="faq-section">
+      <h2 class="faq-section__title">Frequently Asked Questions</h2>
+      <div class="faq-list">
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-item__question">What materials are used in this product?</span>
+            <span class="faq-item__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-item__answer">
+            Our products are crafted from premium-grade materials, carefully sourced for sustainability and durability. We use 100% organic cotton for the core fabric, with reinforced stitching at all stress points. All materials are OEKO-TEX certified and free from harmful chemicals.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-item__question">How do I find the right size?</span>
+            <span class="faq-item__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-item__answer">
+            We recommend referring to our detailed size guide, which includes chest, waist, and hip measurements for each size. Our sizing generally runs true to size, but if you are between two sizes, we suggest sizing up for a more relaxed fit. The size guide button is available above the size selector on this page.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-item__question">What is your return and exchange policy?</span>
+            <span class="faq-item__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-item__answer">
+            We offer a full 30-day return and exchange policy. Items must be unused, in their original condition, and with all original tags attached. To initiate a return, simply log into your account and select the order, or contact our support team. We cover return shipping for all domestic orders.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-item__question">How do I care for and wash this product?</span>
+            <span class="faq-item__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-item__answer">
+            For best results, machine wash cold on a gentle cycle using mild detergent. Lay flat to dry or tumble dry on low heat. Avoid bleach and ironing directly on any printed or embroidered areas. Proper care will extend the life of your product significantly.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span class="faq-item__question">Do you offer international shipping?</span>
+            <span class="faq-item__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </summary>
+          <div class="faq-item__answer">
+            Yes! We ship to over 50 countries worldwide. International shipping typically takes 7–14 business days depending on your location. Please note that customs duties and import taxes may apply and are the responsibility of the recipient. All international orders include tracking.
+          </div>
+        </details>
+
+      </div>
+    </div>
+    <!-- /FAQ ACCORDION -->
+
+    <!-- ============================================================
+         RECENTLY VIEWED (populated by recently-viewed.js)
+         ============================================================ -->
+    <div class="recently-viewed-section" id="recently-viewed-section" style="display:none">
+      <div class="container" style="padding: 0;">
+        <h2 class="recently-viewed-section__title">Recently Viewed</h2>
+        <div class="recently-viewed-grid" id="recently-viewed-grid"></div>
+      </div>
+    </div>
+
+  </div>
+  <!-- /CONTAINER -->
+</section>
+
+<!-- ============================================================
+     SIZE GUIDE MODAL
+     ============================================================ -->
+<div class="size-guide-modal" id="size-guide-modal" role="dialog" aria-modal="true" aria-label="Size Guide" data-size-guide>
+  <div class="modal-overlay" data-modal-overlay></div>
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2 class="modal-title">Size Guide</h2>
+      <button class="modal-close" data-modal-close aria-label="Close size guide">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <p style="color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: var(--space-6);">
+      Measurements are in <strong>inches</strong>. For the best fit, measure yourself and compare with the chart below.
+    </p>
+
+    <div class="size-table-wrapper">
+      <table class="size-table">
+        <thead>
+          <tr>
+            <th>Size</th>
+            <th>Chest</th>
+            <th>Waist</th>
+            <th>Hips</th>
+            <th>Length</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>XS</td><td>32 – 34</td><td>24 – 26</td><td>34 – 36</td><td>26</td></tr>
+          <tr><td>S</td><td>34 – 36</td><td>26 – 28</td><td>36 – 38</td><td>27</td></tr>
+          <tr><td>M</td><td>36 – 38</td><td>28 – 30</td><td>38 – 40</td><td>28</td></tr>
+          <tr><td>L</td><td>38 – 40</td><td>30 – 32</td><td>40 – 42</td><td>29</td></tr>
+          <tr><td>XL</td><td>40 – 42</td><td>32 – 34</td><td>42 – 44</td><td>30</td></tr>
+          <tr><td>XXL</td><td>42 – 44</td><td>34 – 36</td><td>44 – 46</td><td>31</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: var(--space-8); padding: var(--space-4) var(--space-5); background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); border-radius: var(--radius-lg);">
+      <p style="font-size: var(--text-sm); color: var(--color-text-muted);">
+        💡 <strong style="color: var(--color-text);">Pro Tip:</strong>
+        If you are between sizes, we recommend sizing up for a relaxed fit or sizing down for a more fitted look.
+        Still unsure? <a href="/pages/contact" style="color: var(--color-primary-light); text-decoration: underline;">Contact us</a> — we're happy to help!
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Product image lightbox" data-lightbox>
+  <button class="lightbox__close" id="lightbox-close" aria-label="Close lightbox">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="lightbox__content">
+    <button class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous image">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <img class="lightbox__img" id="lightbox-img" src="" alt="" loading="lazy">
+    <button class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next image">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Product data for JS -->
+<script>
+  window.productData = {
+    id: {{ product.id | json }},
+    title: {{ product.title | json }},
+    handle: {{ product.handle | json }},
+    featuredImage: {{ product.featured_image | img_url: '400x400' | json }},
+    price: {{ product.price | money_without_currency | json }},
+    currencyCode: {{ shop.currency | json }},
+    variants: {{ product.variants | json }},
+    images: [
+      {% for image in product.images %}
+        {
+          src: {{ image | img_url: '800x800' | json }},
+          full: {{ image | img_url: '1600x1600' | json }},
+          alt: {{ image.alt | default: product.title | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  };
+</script>
+
+<script src="{{ 'product-page.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Custom Product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product Page Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show product vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_zoom",
+      "label": "Enable image zoom on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_lightbox",
+      "label": "Enable lightbox on click",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "FAQ Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_faq",
+      "label": "Show FAQ accordion",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Product",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
